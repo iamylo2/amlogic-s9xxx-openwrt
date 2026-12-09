@@ -21,14 +21,12 @@ done
 	cp /root/mods/rtw8852a_fw-1.bin /lib/firmware/rtw89/
 depmod -a 2>/dev/null
 if [ -f "$K/extra/rtw89_8852au_git.ko" ]; then
-	case "$(modinfo -F vermagic "$K/extra/rtw89_8852au_git.ko" 2>/dev/null)" in
-	"$(uname -r)"*)
+	VM=$(modinfo -F vermagic "$K/extra/rtw89_8852au_git.ko" 2>/dev/null)
+	if [ -z "$VM" ] || [ "${VM%% *}" = "$(uname -r)" ]; then
 		modprobe rtw89_8852au_git 2>/dev/null || logger -t ylo-wifi "modprobe rtw89_8852au_git gagal"
-		;;
-	*)
+	else
 		logger -t ylo-wifi "modul rtw89_8852au tidak cocok kernel $(uname -r), dongle dilewati"
-		;;
-	esac
+	fi
 fi
 
 (
