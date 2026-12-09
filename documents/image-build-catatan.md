@@ -49,6 +49,28 @@ berikutnya memakai versi kernel berbeda, modul harus dibangun ulang atau dongle
 tidak akan terdeteksi. Untuk dongle 8822BU, image memakai modul in-tree
 `rtw88_8822bu` sehingga tidak terpengaruh.
 
+## Band 5 GHz dan country
+
+Akar masalah "5 GHz mati" di ylo-wrt-jkt ternyata ada di repo, bukan hanya di perangkat:
+overlay `make-openwrt/openwrt-files/common-files/lib/firmware/regulatory.db` memuat berkas
+**cacat 4032 byte** (md5 `1355ae6a…`) yang hanya mengespor dua baris tarif, sehingga
+kanal 36-144 diblokir. Perbaikannya:
+
+- overlay diganti berkas upstream 2025.10.07: `regulatory.db` 6328 byte (md5
+  `84423aa2…`) dan `regulatory.db.p7s` 1085 byte.
+- `config/imagebuilder/files/etc/rc.local` menulis `wireless.radio0.country='SG'`
+  (sebelumnya `ID`), dan `iw reg set SG` tetap ada di awal blok rc.local.
+- `wireless-regdb` ditambahkan ke `my_packages` imagebuilder; jalur buildroot sudah
+  memuat `CONFIG_PACKAGE_wireless-regdb=y`.
+
+Country SG memberi tarif: 2400-2483 @40, 5150-5250 @80, 5250-5350 @80 DFS,
+5470-5730 @160 DFS, 5725-5850 @80, 5945-6425 @320. Terukur pada RTL8852AU:
+25 kanal 5 GHz tanpa satu pun `disabled`, txpower 23 dBm (36-64), 20-26 dBm (DFS),
+30 dBm (149-165).
+
+`/etc/uci-defaults/99-ylo-bootstrap` sudah mem-patch `mac80211.sh` agar memakai `iw reg set`
+alih-alih biner `ipconfig` yang tidak ada, jadi regdomain ikut UCI country saat boot.
+
 ## Daftar periksa setelah build
 
 ```sh

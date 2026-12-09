@@ -32,7 +32,7 @@ modprobe rtw89_8852au_git 2>/dev/null
 	# tidak perlu ditebak. AP sengaja dimatikan: tidak ada yang boleh masuk
 	# tanpa otorisasi.
 	uci -q get wireless.radio0 >/dev/null 2>&1 || wifi config >/dev/null 2>&1
-	uci -q set wireless.radio0.country='ID'
+	uci -q set wireless.radio0.country='SG'
 	uci -q set wireless.radio0.disabled='0'
 	uci -q set wireless.default_radio0.disabled='1'
 	uci -q set wireless.default_radio0.ssid='ylo-wrt'
