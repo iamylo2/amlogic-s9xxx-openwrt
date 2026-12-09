@@ -4,6 +4,9 @@
 [ -f /etc/custom_service/start_service.sh ] && bash /etc/custom_service/start_service.sh &
 [ -w /sys/module/rtw88_core/parameters/disable_lps_deep ] && echo Y > /sys/module/rtw88_core/parameters/disable_lps_deep
 
+# regdomain global ikut SG sebelum radio/AP apa pun naik
+iw reg set SG 2>/dev/null
+
 # --- rtw89 RTL8852AU (dongle Wi-Fi USB 6) -------------------------------
 # Modul vendor tidak ada di tree kernel 6.6. Berkas .ko dan blob firmware
 # disimpan di /root/mods (BUKAN di /lib/...) karena overlay files/ disalin
@@ -17,7 +20,16 @@ done
 [ -f /root/mods/rtw8852a_fw-1.bin ] && [ ! -f /lib/firmware/rtw89/rtw8852a_fw-1.bin ] && \
 	cp /root/mods/rtw8852a_fw-1.bin /lib/firmware/rtw89/
 depmod -a 2>/dev/null
-modprobe rtw89_8852au_git 2>/dev/null
+if [ -f "$K/extra/rtw89_8852au_git.ko" ]; then
+	case "$(modinfo -F vermagic "$K/extra/rtw89_8852au_git.ko" 2>/dev/null)" in
+	"$(uname -r)"*)
+		modprobe rtw89_8852au_git 2>/dev/null || logger -t ylo-wifi "modprobe rtw89_8852au_git gagal"
+		;;
+	*)
+		logger -t ylo-wifi "modul rtw89_8852au tidak cocok kernel $(uname -r), dongle dilewati"
+		;;
+	esac
+fi
 
 (
 	i=0
