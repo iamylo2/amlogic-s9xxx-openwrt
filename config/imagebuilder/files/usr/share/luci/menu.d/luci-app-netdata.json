@@ -3,7 +3,7 @@
 		"title": "Netdata",
 		"order": 90,
 		"action": {
-			"type": "view",
+			"type": "template",
 			"path": "netdata/status"
 		}
 	}
