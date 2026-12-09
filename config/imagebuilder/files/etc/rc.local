@@ -3,4 +3,45 @@
 
 [ -f /etc/custom_service/start_service.sh ] && bash /etc/custom_service/start_service.sh &
 [ -w /sys/module/rtw88_core/parameters/disable_lps_deep ] && echo Y > /sys/module/rtw88_core/parameters/disable_lps_deep
+
+# --- rtw89 RTL8852AU (dongle Wi-Fi USB 6) -------------------------------
+# Modul vendor tidak ada di tree kernel 6.6. Berkas .ko dan blob firmware
+# disimpan di /root/mods (BUKAN di /lib/...) karena overlay files/ disalin
+# SEBELUM paket kernel/linux-firmware dipasang, jadi berkas di /lib bisa
+# tertimpa. Di sini disalin ke tempatnya masing-masing bila belum ada.
+K="/lib/modules/$(uname -r)"
+mkdir -p "$K/extra" /lib/firmware/rtw89
+for f in rtw89_core_git rtw89_8852a_git rtw89_usb_git rtw89_8852au_git; do
+	[ -f "/root/mods/$f.ko" ] && [ ! -f "$K/extra/$f.ko" ] && cp "/root/mods/$f.ko" "$K/extra/"
+done
+[ -f /root/mods/rtw8852a_fw-1.bin ] && [ ! -f /lib/firmware/rtw89/rtw8852a_fw-1.bin ] && \
+	cp /root/mods/rtw8852a_fw-1.bin /lib/firmware/rtw89/
+depmod -a 2>/dev/null
+modprobe rtw89_8852au_git 2>/dev/null
+
+(
+	i=0
+	while [ $i -lt 30 ]; do
+		[ -n "$(ls -A /sys/class/ieee80211 2>/dev/null)" ] && break
+		i=$((i + 1))
+		sleep 2
+	done
+	[ -n "$(ls -A /sys/class/ieee80211 2>/dev/null)" ] || exit 0
+
+	# Bentuk /etc/config/wireless dari phy yang benar-benar ada, supaya `path`
+	# tidak perlu ditebak. AP sengaja dimatikan: tidak ada yang boleh masuk
+	# tanpa otorisasi.
+	uci -q get wireless.radio0 >/dev/null 2>&1 || wifi config >/dev/null 2>&1
+	uci -q set wireless.radio0.country='ID'
+	uci -q set wireless.radio0.disabled='0'
+	uci -q set wireless.default_radio0.disabled='1'
+	uci -q set wireless.default_radio0.ssid='ylo-wrt'
+	uci -q set wireless.default_radio0.encryption='psk2'
+	uci -q set wireless.default_radio0.key='ubah-sandi-ini'
+	uci -q commit wireless
+	wifi reload >/dev/null 2>&1
+	rm -f /tmp/luci-indexcache*.json
+	logger -t ylo-wifi "radio Wi-Fi USB siap (AP dimatikan)"
+) &
+
 exit 0

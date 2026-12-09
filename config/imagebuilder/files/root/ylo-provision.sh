@@ -8,6 +8,11 @@ set -u
 LAN_IP="192.168.82.254"          # gateway br-lan. JANGAN memakai IP yang sudah ada di site
 LAN_MASK="255.255.255.0"
 SITE_HOSTNAME="ylo-wrt"
+LAN_GW="192.168.82.1"            # gateway uplink di LAN kantor; kosong = tanpa default route
+LAN_DNS="192.168.82.1"           # DNS yang dipakai box sendiri (bukan klien)
+DHCP_SERVER="0"                  # 1 = DHCP server lan nyala (pool .201-.210), 0 = mati
+SNMP_LOC="JKT"
+SNMP_CONTACT="it@pulau-emas.com"
 
 UPLINK_SSID="Yaibna_5G"
 UPLINK_PSK="ISI_SANDI"
@@ -55,7 +60,23 @@ uci set network.lan.ipaddr="$LAN_IP"
 uci set network.lan.netmask="$LAN_MASK"
 uci -q delete network.lan.ip6assign
 uci -q delete network.globals.ula_prefix
-log "LAN $LAN_IP/24, hostname $SITE_HOSTNAME"
+if [ -n "$LAN_GW" ]; then
+	uci set network.lan.gateway="$LAN_GW"
+	uci -q delete network.lan.dns
+	uci add_list network.lan.dns="$LAN_DNS"
+	uci set dhcp.@dnsmasq[0].server="$LAN_DNS"
+fi
+if [ "$DHCP_SERVER" = "1" ]; then
+	uci -q delete dhcp.lan.ignore
+	log "DHCP server lan NYALA (pool .201-.210)"
+else
+	uci set dhcp.lan.ignore='1'
+	log "DHCP server lan MATI (klien dilayani router site)"
+fi
+uci -q set snmpd.@system[0].sysLocation="$SNMP_LOC"
+uci -q set snmpd.@system[0].sysContact="$SNMP_CONTACT"
+uci -q set snmpd.@system[0].sysName="$SITE_HOSTNAME"
+log "LAN $LAN_IP/24, hostname $SITE_HOSTNAME, gw ${LAN_GW:--}"
 
 # ---------- 3. IPv6 mati, lo tetap hidup ----------
 {

@@ -33,5 +33,22 @@ uci -q commit openclash
 chmod 755 /root/ylo-provision.sh /root/uplink-guard.sh 2>/dev/null
 rm -f /etc/config/wireless.bak-* /etc/config/network.bak-* 2>/dev/null
 
+# 5. Tema Material (sama dengan unit CMI). Diset lewat uci, bukan overlay
+#    /etc/config/luci, supaya tidak tertimpa paket yang dipasang sesudah files/.
+uci -q set luci.main.mediaurlbase='/luci-static/material'
+uci -q commit luci
+
+# 6. Modul kernel tambahan (rtw89 8852AU) perlu modules.dep. Berkas .ko sudah
+#    ada di /lib/modules/<versi>/extra/ dari overlay files/.
+depmod -a 2>/dev/null || true
+
+# 7. Identitas SNMP netral. Nilai sebenarnya diisi ylo-provision.sh per site.
+#    Tanpa ini image membawa sysLocation 'office' dan sysContact bofh@example.com
+#    dari paket snmpd, yang menyesatkan di Observium.
+uci -q set snmpd.@system[0].sysLocation='site'
+uci -q set snmpd.@system[0].sysContact='it@pulau-emas.com'
+uci -q delete snmpd.@system[0].sysName
+uci -q commit snmpd
+
 logger -t ylo-bootstrap "bootstrap selesai"
 exit 0
