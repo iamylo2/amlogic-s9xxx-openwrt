@@ -1,0 +1,122 @@
+#!/bin/sh
+# led-inet — indikator tiga lampu panel HG680P (Amlogic GXL / S905X, p212)
+#
+#   kiri   547 hijau : SISTEM Linux hidup, heartbeat (padam 0.2 dtk tiap 3 dtk
+#                      bila busybox mendukung sleep pecahan, 1 dtk bila tidak).
+#                      Hijau DIAM = bawaan bootloader = Linux gagal boot.
+#   tengah 518 merah : LINK eth0 (nyala = carrier 1 / kabel tersambung)
+#   kanan  521 hijau : INTERNET ada
+#          517 merah : INTERNET tidak ada (juga bawaan bootloader)
+#
+# Hanya menulis /sys/class/gpio, tidak menyentuh flash.
+G=/sys/class/gpio
+L_G=547
+L_R=548
+M=518
+R_G=521
+R_R=517
+FLAG=/tmp/led-inet.ok
+ETH=eth0
+PING_TARGETS="1.1.1.1 8.8.8.8 9.9.9.9"
+PING_C=2
+PING_W=1
+CHECK_INTERVAL=3
+HB_SECONDS=3
+
+CHILD=
+
+# Hanya untuk HG680P / p212 (S905X). Di board lain nomor GPIO berbeda dan
+# menulis pin ini bisa mengganggu fungsi lain, jadi keluar lebih awal.
+if ! grep -qa "amlogic,p212" /proc/device-tree/compatible 2>/dev/null; then
+	logger -t led-inet "board bukan p212, indikator LED panel dilewati"
+	exit 0
+fi
+
+cleanup() {
+	[ -n "$CHILD" ] && kill "$CHILD" 2>/dev/null
+	exit 0
+}
+trap cleanup TERM INT
+
+# resolusi loop: 0.2 dtk bila busybox FANCY_SLEEP tersedia
+STEP=1
+if sleep 0.2 2>/dev/null; then
+	STEP=0.2
+	HB_TICKS=15
+else
+	HB_TICKS="$HB_SECONDS"
+fi
+
+setup() {
+	for p in $L_G $L_R $M $R_G $R_R; do
+		[ -d "$G/gpio$p" ] || echo "$p" > "$G/export" 2>/dev/null
+		echo out > "$G/gpio$p/direction" 2>/dev/null
+		echo 0 > "$G/gpio$p/value" 2>/dev/null
+	done
+}
+
+# tulis GPIO hanya bila nilainya berubah, supaya loop cepat tidak membebani sysfs
+set_led() {
+	p=$1
+	v=$2
+	eval cur=\${S_$p:-}
+	[ "$cur" = "$v" ] && return 0
+	echo "$v" > "$G/gpio$p/value" 2>/dev/null
+	eval S_$p=$v
+}
+
+online() {
+	for t in $PING_TARGETS; do
+		ping -c "$PING_C" -W "$PING_W" "$t" >/dev/null 2>&1 && return 0
+	done
+	return 1
+}
+
+internet_check() {
+	while :; do
+		if online; then
+			echo 1 > "$FLAG"
+		else
+			echo 0 > "$FLAG"
+		fi
+		sleep "$CHECK_INTERVAL"
+	done
+}
+
+setup
+echo 0 > "$FLAG"
+set_led $L_R 0
+set_led $L_G 1
+set_led $R_R 1
+set_led $R_G 0
+
+internet_check &
+CHILD=$!
+
+tick=0
+while :; do
+	tick=$((tick + 1))
+
+	if [ $((tick % HB_TICKS)) -eq 0 ]; then
+		set_led $L_G 0
+	else
+		set_led $L_G 1
+	fi
+	set_led $L_R 0
+
+	if [ "$(cat "$FLAG" 2>/dev/null)" = "1" ]; then
+		set_led $R_R 0
+		set_led $R_G 1
+	else
+		set_led $R_G 0
+		set_led $R_R 1
+	fi
+
+	if [ "$(cat "/sys/class/net/$ETH/carrier" 2>/dev/null)" = "1" ]; then
+		set_led $M 1
+	else
+		set_led $M 0
+	fi
+
+	sleep "$STEP"
+done

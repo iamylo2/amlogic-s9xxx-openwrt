@@ -1,0 +1,5 @@
+#!/bin/sh
+# Aktifkan indikator LED panel saat first boot image.
+/etc/init.d/led-inet enable
+/etc/init.d/led-inet start
+exit 0
