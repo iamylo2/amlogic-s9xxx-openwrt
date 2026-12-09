@@ -25,7 +25,10 @@ UPLINK_METRIC="60"
 SQM_DOWN="8000"                   # Kbps, ±90% kapasitas terukur
 SQM_UP="7000"
 
-AGH_UPSTREAM=""                   # mis. https://dns.quad9.net/dns-query ; kosong = biarkan
+AGH_UPSTREAM=""                   # satu URL DoH (cara lama); kosong = ikuti AGH_UPSTREAMS
+AGH_UPSTREAMS="https://doh.opendns.com/dns-query https://dns.adguard-dns.com/dns-query https://dns.quad9.net/dns-query https://dns.google/dns-query https://cloudflare-dns.com/dns-query"
+AGH_BOOTSTRAP="9.9.9.9 1.1.1.1 8.8.8.8"   # DNS polos untuk me-resolve nama host DoH
+AGH_CHAIN_DNSMASQ="1"             # 1 = dnsmasq:53 meneruskan ke AGH:5353
 TS_AUTHKEY=""                     # kosongkan bila Tailscale diaktifkan nanti dari CLI
 # ================================================================================
 
@@ -67,7 +70,8 @@ if [ -n "$LAN_GW" ]; then
 	uci set network.lan.gateway="$LAN_GW"
 	uci -q delete network.lan.dns
 	uci add_list network.lan.dns="$LAN_DNS"
-	uci set dhcp.@dnsmasq[0].server="$LAN_DNS"
+	uci -q delete dhcp.@dnsmasq[0].server
+	uci add_list dhcp.@dnsmasq[0].server="$LAN_DNS"
 fi
 if [ "$DHCP_SERVER" = "1" ]; then
 	uci -q delete dhcp.lan.ignore
@@ -190,8 +194,24 @@ if [ -f /etc/adguardhome.yaml ]; then
 	' /etc/adguardhome.yaml > /etc/adguardhome.yaml.new && mv /etc/adguardhome.yaml.new /etc/adguardhome.yaml
 	/etc/init.d/adguardhome restart >/dev/null 2>&1
 	sleep 3
-	uci set dhcp.@dnsmasq[0].port='0'
-	log "AdGuard memegang :53, dnsmasq dipindah ke port 0"
+	if [ -n "$AGH_UPSTREAMS" ]; then
+		awk -v ups="$AGH_UPSTREAMS" -v boot="$AGH_BOOTSTRAP" '
+			function emit(list,   n, a, i) { n = split(list, a, " "); for (i = 1; i <= n; i++) print "    - " a[i] }
+			/^  upstream_dns:/  { print; emit(ups);  skip = 1; next }
+			/^  bootstrap_dns:/ { print; emit(boot); skip = 1; next }
+			skip && /^    - /   { next }
+			{ skip = 0; print }
+		' /etc/adguardhome.yaml > /etc/adguardhome.yaml.new && mv /etc/adguardhome.yaml.new /etc/adguardhome.yaml
+		/etc/init.d/adguardhome restart >/dev/null 2>&1
+		sleep 4
+		log "AGH upstream DoH (parallel): $(echo $AGH_UPSTREAMS | wc -w) entri"
+	fi
+	if [ "$AGH_CHAIN_DNSMASQ" = "1" ]; then
+		uci -q delete dhcp.@dnsmasq[0].server
+		uci add_list dhcp.@dnsmasq[0].server="127.0.0.1#5353"
+		uci set dhcp.@dnsmasq[0].noresolv="1"
+		log "rantai dnsmasq:53 -> AGH:5353"
+	fi
 else
 	log "PERINGATAN: /etc/adguardhome.yaml tidak ada, dnsmasq dibiarkan di :53"
 fi
