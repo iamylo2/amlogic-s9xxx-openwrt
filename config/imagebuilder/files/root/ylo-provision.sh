@@ -14,6 +14,7 @@ DHCP_SERVER="0"                  # 1 = DHCP server lan nyala (pool .201-.210), 0
 SNMP_LOC="JKT"
 SNMP_CONTACT="it@pulau-emas.com"
 
+UPLINK_ENABLE="0"                  # 1 = pasang STA Wi-Fi ke UPLINK_SSID; 0 = tanpa uplink Wi-Fi
 UPLINK_SSID="Yaibna_5G"
 UPLINK_PSK="ISI_SANDI"
 UPLINK_BSSID="B4:14:E6:8B:31:71"  # kosongkan bila tidak mau dikunci
@@ -32,7 +33,9 @@ log() { echo "[provision] $*"; }
 die() { echo "[provision] GAGAL: $*" >&2; exit 1; }
 need() { [ -n "$(eval echo \"\$$1\")" ] || die "variabel $1 kosong"; }
 
-[ "$UPLINK_PSK" = "ISI_SANDI" ] && die "UPLINK_PSK belum diisi"
+if [ "$UPLINK_ENABLE" = "1" ]; then
+	[ "$UPLINK_PSK" = "ISI_SANDI" ] && die "UPLINK_PSK belum diisi"
+fi
 
 # ---------- 1. partisi rootfs: penuhi seluruh kartu ----------
 SRC=$(findmnt -n -o SOURCE /)
@@ -98,6 +101,7 @@ uci set dhcp.lan.dhcpv6='disabled'
 uci set dhcp.lan.ra='disabled'
 log "IPv6 dimatikan kecuali lo/tailscale0"
 
+if [ "$UPLINK_ENABLE" = "1" ]; then
 # ---------- 4. uplink Wi-Fi (STA) ----------
 modprobe rtl8xxxu 2>/dev/null
 modprobe rtw88_8822bu 2>/dev/null
@@ -171,6 +175,7 @@ uci set sqm.wanwifi.linklayer='none'
 uci set sqm.wanwifi.ingress_ecn='ECN'
 uci set sqm.wanwifi.egress_ecn='ECN'
 log "SQM cake ${SQM_DOWN}/${SQM_UP} kbit pada wsta0"
+fi   # akhir blok uplink
 
 # ---------- 6. AdGuard sebagai resolver site ----------
 if [ -f /etc/adguardhome.yaml ]; then
@@ -197,7 +202,7 @@ uci add_list dhcp.lan.dhcp_option="6,$LAN_IP"
 uci -q delete vnstat.@vnstat[0]
 uci set vnstat.@vnstat[0]=vnstat
 uci add_list vnstat.@vnstat[0].interface='br-lan'
-uci add_list vnstat.@vnstat[0].interface='wsta0'
+[ "$UPLINK_ENABLE" = "1" ] && uci add_list vnstat.@vnstat[0].interface='wsta0'
 
 # ---------- 8. layanan yang harus mati ----------
 /etc/init.d/modemmanager disable >/dev/null 2>&1
