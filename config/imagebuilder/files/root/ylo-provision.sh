@@ -199,10 +199,10 @@ uci -q delete dhcp.lan.dhcp_option
 uci add_list dhcp.lan.dhcp_option="6,$LAN_IP"
 
 # ---------- 7. vnstat ----------
-uci -q delete vnstat.@vnstat[0]
-uci set vnstat.@vnstat[0]=vnstat
-uci add_list vnstat.@vnstat[0].interface='br-lan'
-[ "$UPLINK_ENABLE" = "1" ] && uci add_list vnstat.@vnstat[0].interface='wsta0'
+uci -q delete vnstat
+uci set vnstat.lan=vnstat
+uci add_list vnstat.lan.interface='br-lan'
+[ "$UPLINK_ENABLE" = "1" ] && uci add_list vnstat.lan.interface='wsta0'
 
 # ---------- 8. layanan yang harus mati ----------
 /etc/init.d/modemmanager disable >/dev/null 2>&1
