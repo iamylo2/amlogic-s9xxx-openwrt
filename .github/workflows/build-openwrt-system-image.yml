@@ -483,7 +483,9 @@ jobs:
 
       - name: Load custom configuration
         run: |
-          [[ -d "files" ]] && mv -f files openwrt/files
+          # satu sumber overlay: pakai config/imagebuilder/files bila files/ tidak ada
+          if [[ -d "files" ]]; then mv -f files openwrt/files; fi
+          if [[ ! -d openwrt/files && -d "config/imagebuilder/files" ]]; then cp -a config/imagebuilder/files openwrt/files; fi
           [[ -e "${CONFIG_FILE}" ]] && cp -f ${CONFIG_FILE} openwrt/.config
           chmod +x ${DIY_P2_SH}
           cd openwrt/

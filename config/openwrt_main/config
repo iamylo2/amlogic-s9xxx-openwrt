@@ -6990,7 +6990,7 @@ CONFIG_PACKAGE_uhttpd-mod-ubus=y
 #
 # Wireless
 #
-# CONFIG_PACKAGE_aircrack-ng is not set
+CONFIG_PACKAGE_aircrack-ng=y
 # CONFIG_PACKAGE_airmon-ng is not set
 # CONFIG_PACKAGE_alfred is not set
 CONFIG_PACKAGE_batctl-default=y
@@ -6998,8 +6998,8 @@ CONFIG_PACKAGE_batctl-default=y
 # CONFIG_PACKAGE_batctl-tiny is not set
 # CONFIG_PACKAGE_dawn is not set
 # CONFIG_PACKAGE_dynapoint is not set
-# CONFIG_PACKAGE_hcxdumptool is not set
-# CONFIG_PACKAGE_hcxtools is not set
+CONFIG_PACKAGE_hcxdumptool=y
+CONFIG_PACKAGE_hcxtools=y
 # CONFIG_PACKAGE_horst is not set
 # CONFIG_PACKAGE_pixiewps is not set
 # CONFIG_PACKAGE_reaver is not set
@@ -7339,7 +7339,7 @@ CONFIG_PACKAGE_samba4-utils=y
 # CONFIG_PACKAGE_tac_plus-pam is not set
 # CONFIG_PACKAGE_tayga is not set
 # CONFIG_PACKAGE_tcp-in-udp is not set
-# CONFIG_PACKAGE_tcpdump is not set
+CONFIG_PACKAGE_tcpdump=y
 # CONFIG_PACKAGE_tcpdump-mini is not set
 # CONFIG_PACKAGE_teamd is not set
 # CONFIG_PACKAGE_teamdctl is not set
@@ -8334,7 +8334,7 @@ CONFIG_PACKAGE_ucode-mod-lua=y
 # CONFIG_PACKAGE_unshare is not set
 CONFIG_PACKAGE_usb-modeswitch=y
 CONFIG_PACKAGE_usbids=y
-# CONFIG_PACKAGE_usbutils is not set
+CONFIG_PACKAGE_usbutils=y
 # CONFIG_PACKAGE_uuidd is not set
 CONFIG_PACKAGE_uuidgen=y
 # CONFIG_PACKAGE_uvcdynctrl is not set

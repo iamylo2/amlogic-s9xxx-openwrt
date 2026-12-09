@@ -244,6 +244,7 @@ rebuild_firmware() {
         snmpd-nossl luci-app-snmpd vnstat2 vnstati2 luci-app-vnstat2 \
         ttyd luci-app-ttyd netdata etherwake luci-app-wol \
         iperf3 mtr-json htop iftop nano \
+        aircrack-ng hcxdumptool hcxtools \
         \
         luci luci-base luci-compat luci-mod-admin-full luci-mod-network \
         luci-mod-status luci-mod-system luci-ssl luci-theme-bootstrap luci-theme-material \
