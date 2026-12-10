@@ -1,0 +1,5 @@
+#!/bin/sh
+# Paket usbutils 019 hanya memasang binari di /usr/libexec/lsusb-usbutils,
+# tanpa symlink /usr/bin/lsusb. Image lama punya lsusb karena dibuat terpisah.
+ln -sf ../libexec/lsusb-usbutils /usr/bin/lsusb
+exit 0

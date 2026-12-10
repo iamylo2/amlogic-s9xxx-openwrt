@@ -1,0 +1,6 @@
+#!/bin/sh
+# IPerf3 server harus mati secara default: imagebuilder meng-enable semua
+# service di /etc/init.d, sehingga tanpa ini port 5201 terbuka setelah boot.
+/etc/init.d/iperf3 stop 2>/dev/null
+/etc/init.d/iperf3 disable 2>/dev/null
+exit 0

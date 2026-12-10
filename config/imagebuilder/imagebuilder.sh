@@ -227,7 +227,7 @@ rebuild_firmware() {
         kmod-tun kmod-nft-tproxy kmod-nft-nat kmod-nft-offload kmod-nft-fib \
         kmod-nf-flow kmod-inet-diag kmod-br-netfilter \
         \
-        wpad-mesh-openssl wifi-scripts hostapd-common wireless-regdb \
+        wpad-mesh-openssl wifi-scripts hostapd-common \
         \
         kmod-usb-net-rtl8152 kmod-usb-net-cdc-ether \
         kmod-usb-net-cdc-ncm kmod-usb-net-huawei-cdc-ncm \
