@@ -8,9 +8,9 @@ overlay image, beserta alasan teknisnya. Hasil ini dari pengujian langsung di
 
 | Berkas | Isi |
 |---|---|
-| `make-openwrt/openwrt-files/common-files/usr/bin/led-inet` | pengendali tiga lampu, loop adaptif |
-| `make-openwrt/openwrt-files/common-files/etc/init.d/led-inet` | service procd (`START=99`, respawn) |
-| `make-openwrt/openwrt-files/common-files/etc/uci-defaults/99-led-inet` | `enable` + `start` saat first boot |
+| `config/imagebuilder/files/usr/bin/led-inet` | pengendali tiga lampu, loop adaptif |
+| `config/imagebuilder/files/etc/init.d/led-inet` | service procd (`START=99`, respawn) |
+| `config/imagebuilder/files/etc/uci-defaults/99-led-inet` | `enable` + `start` saat first boot |
 
 ## Peta GPIO
 

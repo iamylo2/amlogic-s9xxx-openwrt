@@ -52,7 +52,7 @@ tidak akan terdeteksi. Untuk dongle 8822BU, image memakai modul in-tree
 ## Band 5 GHz dan country
 
 Akar masalah "5 GHz mati" di ylo-wrt-jkt ternyata ada di repo, bukan hanya di perangkat:
-overlay `make-openwrt/openwrt-files/common-files/lib/firmware/regulatory.db` memuat berkas
+overlay `config/imagebuilder/files/lib/firmware/regulatory.db` memuat berkas
 **cacat 4032 byte** (md5 `1355ae6a…`) yang hanya mengespor dua baris tarif, sehingga
 kanal 36-144 diblokir. Perbaikannya:
 
