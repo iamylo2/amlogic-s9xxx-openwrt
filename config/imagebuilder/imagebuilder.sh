@@ -248,7 +248,7 @@ rebuild_firmware() {
         \
         luci luci-base luci-compat luci-mod-admin-full luci-mod-network \
         luci-mod-status luci-mod-system luci-ssl luci-theme-bootstrap luci-theme-material \
-        luci-app-package-manager luci-lib-base luci-lib-ip luci-lib-jsonc \
+        luci-app-package-manager luci-app-commands luci-lib-base luci-lib-ip luci-lib-jsonc \
         luci-lib-nixio lua luci-lua-runtime \
         \
         luci-app-openclash \

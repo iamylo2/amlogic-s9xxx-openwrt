@@ -71,6 +71,41 @@ Country SG memberi tarif: 2400-2483 @40, 5150-5250 @80, 5250-5350 @80 DFS,
 `/etc/uci-defaults/99-ylo-bootstrap` sudah mem-patch `mac80211.sh` agar memakai `iw reg set`
 alih-alih biner `ipconfig` yang tidak ada, jadi regdomain ikut UCI country saat boot.
 
+## IPerf3 server lewat LuCI (default mati)
+
+Paket `iperf3` sudah ada di image, tetapi sebelumnya tidak ada cara menyalakannya
+tanpa SSH. Sekarang ada tiga hal:
+
+- `config/imagebuilder/files/etc/init.d/iperf3` — service procd yang menjalankan
+  `iperf3 -s -p 5201`, **tidak** di-enable saat build.
+- `config/imagebuilder/files/etc/config/commands` — tiga tombol di LuCI
+  (menu Commands): start, stop, status.
+- `luci-app-commands` ditambahkan ke `my_packages` dan `CONFIG_PACKAGE_luci-app-commands=y`
+  di config buildroot.
+
+Selama tombol start belum ditekan, port 5201 tertutup dan tidak ada proses iperf3.
+
+## Parameter build yang benar
+
+Kegagalan build 9 Desember 2026 berasal dari parameter, bukan dari perubahan repo:
+`openwrt_kernel=6.6.y` membuat workflow mengunduh
+`https://github.com/ophub/kernel/releases/download/kernel_flippy/6.6.y.tar.gz`
+yang **tidak ada** (404 berulang ±10 menit lalu menyerah). Aset yang tersedia adalah
+versi penuh, misalnya `6.6.124.tar.gz`. Build sukses sebelumnya memakai
+`openwrt_kernel=6.6.124`. Parameter yang benar:
+
+```
+releases_branch=openwrt:24.10.8
+openwrt_board=s905x
+openwrt_kernel=6.6.124
+auto_kernel=false
+kernel_usage=flippy
+builder_name=ylo
+```
+
+Angka kernel harus sama dengan vermagic modul rtw89 di `/root/mods`,
+karena itu jangan memakai `6.6.y` atau `auto_kernel=true`.
+
 ## Daftar periksa setelah build
 
 ```sh

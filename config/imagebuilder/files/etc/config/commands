@@ -1,0 +1,11 @@
+config command
+	option name 'IPerf3 server: start'
+	option command '/etc/init.d/iperf3 enable; /etc/init.d/iperf3 start'
+
+config command
+	option name 'IPerf3 server: stop'
+	option command '/etc/init.d/iperf3 stop; /etc/init.d/iperf3 disable'
+
+config command
+	option name 'IPerf3 server: status'
+	option command '/etc/init.d/iperf3 status; pgrep -a iperf3'
