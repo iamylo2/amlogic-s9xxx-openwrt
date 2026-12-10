@@ -1,0 +1,12 @@
+#!/bin/sh
+# Rootfs image memuat regulatory.db 4032 byte yang hanya mengekspor dua baris
+# tarif, sehingga semua kanal 5 GHz bertanda disabled. Overlay files/ tidak
+# menang atas berkas dari rootfs, jadi berkas benar disimpan di /root/mods dan
+# disalin di sini (boot pertama), lalu regdomain diset global.
+if [ -f /root/mods/regulatory.db ]; then
+	cp -f /root/mods/regulatory.db /lib/firmware/regulatory.db
+	cp -f /root/mods/regulatory.db.p7s /lib/firmware/regulatory.db.p7s
+	logger -t ylo-regdb "regulatory.db dipasang dari /root/mods"
+fi
+iw reg set SG 2>/dev/null
+exit 0
