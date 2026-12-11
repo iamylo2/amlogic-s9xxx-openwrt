@@ -12,7 +12,8 @@ LAN_GW="192.168.82.1"            # gateway uplink di LAN kantor; kosong = tanpa 
 LAN_DNS="192.168.82.1"           # DNS yang dipakai box sendiri (bukan klien)
 DHCP_SERVER="0"                  # 1 = DHCP server lan nyala (pool .201-.210), 0 = mati
 SNMP_LOC="JKT"
-SNMP_CONTACT="it@pulau-emas.com"
+SNMP_CONTACT="YLO"                 # konvensi perangkat jaringan/CPE PEI
+SNMP_DESCR_EXTRA=""                # opsional, mis. "image ylo"; kosong = rilis OpenWrt saja
 
 UPLINK_ENABLE="0"                  # 1 = pasang STA Wi-Fi ke UPLINK_SSID; 0 = tanpa uplink Wi-Fi
 UPLINK_SSID="Yaibna_5G"
@@ -83,6 +84,12 @@ fi
 uci -q set snmpd.@system[0].sysLocation="$SNMP_LOC"
 uci -q set snmpd.@system[0].sysContact="$SNMP_CONTACT"
 uci -q set snmpd.@system[0].sysName="$SITE_HOSTNAME"
+# sysDescr WAJIB memuat kata "OpenWrt": tanpa itu net-snmp menjawab deskripsi kernel
+# (Linux <host> 6.6.x-flippy-<n>+ ...) dan Observium mencatat box sebagai OS "linux" generik
+# (ikon tanda tanya) walau polling sehat. Sufiks kernel flippy mematahkan regex deteksi cadangan.
+LAN_SUB="$(echo "$LAN_IP" | awk -F. '{printf "%s.%s.%s.0/24", $1, $2, $3}')"
+OW_REL="$(. /etc/openwrt_release 2>/dev/null; echo "${DISTRIB_RELEASE:-unknown}")"
+uci -q set snmpd.@system[0].sysDescr="$SITE_HOSTNAME - OpenWrt $OW_REL${SNMP_DESCR_EXTRA:+ ($SNMP_DESCR_EXTRA)} - LAN $LAN_SUB"
 log "LAN $LAN_IP/24, hostname $SITE_HOSTNAME, gw ${LAN_GW:--}"
 
 # ---------- 3. IPv6 mati, lo tetap hidup ----------
